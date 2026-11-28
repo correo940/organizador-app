@@ -39,6 +39,8 @@ func build(parts: Array, opts := {}) -> void:
 	anim = AnimationPlayer.new()
 	body.add_child(anim)
 	anim.add_animation_library("", M.anim_lib())
+	if opts.get("peasant", false):
+		preload("res://scripts/peasant.gd").dress(self, skel, anim)
 	if opts.get("sword", false):
 		attach("hand_r", "weapons/Sword.glb", Vector3(0, 0.05, 0), Vector3(0, 0, 90), 1.0)
 	if opts.get("shield", false):

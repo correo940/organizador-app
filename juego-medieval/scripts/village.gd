@@ -739,8 +739,10 @@ func _update_player_model() -> void:
 		else:
 			parts.append("hair/Hair_SimpleParted" if male else "hair/Hair_Buns")
 	else:
-		parts = ["ubc/Superhero_Male_FullBody", "out/Male_Peasant", "hair/Hair_SimpleParted"] if male else ["ubc/Superhero_Female_FullBody", "out/Female_Ranger", "hair/Hair_Long"]
-		if not male:
+		parts = ["ubc/Superhero_Male_FullBody"] if male else ["ubc/Superhero_Female_FullBody", "out/Female_Ranger", "hair/Hair_Long"]
+		if male:
+			opts["peasant"] = true
+		else:
 			opts["faction"] = "bandido"
 	player = _actor(parts, opts)
 	if _riding():
