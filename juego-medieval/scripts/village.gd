@@ -589,7 +589,7 @@ func _rebuild_house() -> void:
 		2:
 			M.medieval_house(house_node, hp, rot, 1, 0, 1.25)
 		3:
-			M.medieval_house(house_node, hp, rot, 2, 1, 1.35)
+			M.medieval_house(house_node, hp, rot, 2, 0, 1.35)
 			M.recolor(M.put(house_node, "castle/Banner.glb", hp + Vector3(4.5, 0, 3), 0, 1.4), Color(0.6, 0.1, 0.1))
 		4:
 			M.put(house_node, "village/Inn.glb", hp, rot, 2.2)

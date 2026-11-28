@@ -629,10 +629,29 @@ static func _timber_side(n: Node3D, w: float, dp: float, y0: float, h: float, oz
 		m.rotation.x = atan2(h * 0.4, dp / 3.0) * sd
 
 
+## Casa castellana (planta de piedra y piso de entramado) con los materiales del juego; puerta hacia +z.
+static func castellana(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
+	_mats()
+	var h: Node3D = load("res://assets/casas/castellana.glb").instantiate()
+	h.position = pos
+	h.rotation.y = rot
+	h.scale = Vector3.ONE * s
+	parent.add_child(h)
+	var mats := {"stone": _stonewall, "plaster": _plaster, "wood": _beam, "roof": _shingle, "window": flat(Color(0.08, 0.06, 0.05)), "metal": flat(Color(0.2, 0.2, 0.22))}
+	for mi in h.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = mats.get(String(mi.name), null)
+	return h
+
+
 ## Casa medieval hecha a mano. level 1: entramado de una planta con desván; level 2: planta baja de
 ## piedra y piso de entramado volado. variant cambia tejado (paja / tablilla) y detalles.
 static func medieval_house(parent: Node, pos: Vector3, rot: float, level: int, variant: int, s := 1.0, props := true) -> Node3D:
 	# Casas del MegaKit de Quaternius: entramado (1 planta) o casa alta de piedra y entramado (2 plantas).
+	if level >= 2 and variant % 2 == 0:
+		var c := castellana(parent, pos, rot, s * 0.8)
+		if props:
+			_props(c, 7.5, 8.5, variant)
+		return c
 	var MK := preload("res://scripts/mkhouse.gd")
 	var hn: Node3D = MK.house(parent, pos, rot, 3, 3 if level <= 1 else [3, 4][variant % 2], 1 if level <= 1 else 2, variant)
 	hn.scale = Vector3.ONE * s * 0.9
