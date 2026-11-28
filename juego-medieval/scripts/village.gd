@@ -585,7 +585,7 @@ func _rebuild_house() -> void:
 				M.put(house_node, "village/Fence.glb", hp + o, 0.0 if o.z != 0 else PI / 2, 1.2)
 			M.put(house_node, "village/Hay.glb", hp + Vector3(-1, 0, -1), 0.3, 1.3)
 		1:
-			M.hut(house_node, hp, rot, 1.15)
+			preload("res://scripts/mudhut.gd").build(house_node, hp, rot, 1.0)
 		2:
 			M.medieval_house(house_node, hp, rot, 2, 1, 1.25)
 		3:
