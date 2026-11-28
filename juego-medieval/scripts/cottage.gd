@@ -94,7 +94,8 @@ static func _slope(n: Node3D, x0: float, x1: float, zr: float, ytop: float, run:
 	_b(n, Vector3(x1 - x0, t, L), c, mat, Vector3(ang * side, 0, 0))
 
 
-static func build(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
+## extras = false: sin cobertizo, leñera ni trastos (cabe en las parcelas estrechas de la calle).
+static func build(parent: Node, pos: Vector3, rot: float, s := 1.0, extras := true) -> Node3D:
 	_mats()
 	var n := Node3D.new()
 	n.position = pos
@@ -219,24 +220,25 @@ static func build(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
 		var f := (k + 0.5) / 4.0
 		_b(n, Vector3(0.07, 0.95, 0.07), Vector3(lerpf(sx0, sx1, f), y2 * f + 0.48, sz + 0.47), M._beam)
 
-	# --- Cobertizo de tablas a la izquierda ---
-	var cx := -W / 2 - 1.0
-	_b(n, Vector3(2.0, 2.3, 3.6), Vector3(cx, 1.15, 0.2), _grey)
-	_door(n, cx, 0.0, 2.04, 0.9, 1.9)
-	_b(n, Vector3(2.6, 0.1, 4.2), Vector3(cx - 0.1, 2.6, 0.2), M._shingle, Vector3(0, 0, 0.3))
+	if extras:
+		# --- Cobertizo de tablas a la izquierda ---
+		var cx := -W / 2 - 1.0
+		_b(n, Vector3(2.0, 2.3, 3.6), Vector3(cx, 1.15, 0.2), _grey)
+		_door(n, cx, 0.0, 2.04, 0.9, 1.9)
+		_b(n, Vector3(2.6, 0.1, 4.2), Vector3(cx - 0.1, 2.6, 0.2), M._shingle, Vector3(0, 0, 0.3))
 
-	# --- Leñera abierta a la derecha ---
-	var lx := W / 2 + 1.1
-	_b(n, Vector3(2.2, 2.3, 0.1), Vector3(lx, 1.15, -1.4), _grey)
-	_b(n, Vector3(0.1, 2.3, 3.8), Vector3(lx + 1.1, 1.15, 0.45), _grey)
-	for z in [-1.3, 2.3]:
-		_b(n, Vector3(0.14, 2.4, 0.14), Vector3(lx + 1.05, 1.2, z), M._beam)
-	_b(n, Vector3(0.14, 2.4, 0.14), Vector3(lx - 0.2, 1.2, 2.3), M._beam)
-	var wr := _b(n, Vector3(2.6, 0.1, 4.2), Vector3(lx, 2.6, 0.45), M._shingle)
-	wr.rotation.z = -0.3
-	for row in 4:
-		for k in 7 - row:
-			_log(n, Vector3(lx - 0.1 + row * 0.08, 0.15 + row * 0.27, -0.9 + k * 0.42 + row * 0.2), 1.1, 0.13, Vector3(0, 0, PI / 2))
+		# --- Leñera abierta a la derecha ---
+		var lx := W / 2 + 1.1
+		_b(n, Vector3(2.2, 2.3, 0.1), Vector3(lx, 1.15, -1.4), _grey)
+		_b(n, Vector3(0.1, 2.3, 3.8), Vector3(lx + 1.1, 1.15, 0.45), _grey)
+		for z in [-1.3, 2.3]:
+			_b(n, Vector3(0.14, 2.4, 0.14), Vector3(lx + 1.05, 1.2, z), M._beam)
+		_b(n, Vector3(0.14, 2.4, 0.14), Vector3(lx - 0.2, 1.2, 2.3), M._beam)
+		var wr := _b(n, Vector3(2.6, 0.1, 4.2), Vector3(lx, 2.6, 0.45), M._shingle)
+		wr.rotation.z = -0.3
+		for row in 4:
+			for k in 7 - row:
+				_log(n, Vector3(lx - 0.1 + row * 0.08, 0.15 + row * 0.27, -0.9 + k * 0.42 + row * 0.2), 1.1, 0.13, Vector3(0, 0, PI / 2))
 
 	# --- Hiedra en la esquina, piedras y barriles ---
 	var r := RandomNumberGenerator.new()
@@ -245,9 +247,11 @@ static func build(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
 		var y := r.randf() * 4.4
 		var b := _b(n, Vector3(0.12 + r.randf() * 0.18, 0.14 + r.randf() * 0.2, 0.08), Vector3(-W / 2 + 0.15 + r.randf() * (0.35 + y * 0.08), y + 0.1, (fz if y < y2 else uz) + 0.06), _ivy)
 		b.rotation.z = r.randf() * 0.8
+	if not extras:
+		return n
 	for k in 10:
 		var a := r.randf() * TAU
 		_b(n, Vector3(0.22, 0.14, 0.18) * (0.6 + r.randf()), Vector3(r.randf_range(-5, 5), 0.08, fz + 1.2 + r.randf() * 2.0), M._stonewall, Vector3(0, a, 0))
-	M.put(n, "village/Barrel.glb", Vector3(lx + 0.4, 0, 2.1), 0.0, 0.9)
+	M.put(n, "village/Barrel.glb", Vector3(W / 2 + 1.5, 0, 2.1), 0.0, 0.9)
 	M.put(n, "village/Barrel.glb", Vector3(-W / 2 - 2.3, 0, 1.9), 0.4, 0.9)
 	return n

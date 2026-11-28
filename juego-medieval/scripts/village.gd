@@ -340,7 +340,7 @@ func _rebuild_homes(levels: Array) -> void:
 		var rot := BLD.face_street(h)
 		match int(levels[i]):
 			0:
-				M.hut(homes_node, h, rot, 1.05 + (i % 3) * 0.04)
+				preload("res://scripts/cottage.gd").build(homes_node, h, rot, 0.74, false)
 			1:
 				M.medieval_house(homes_node, h, rot, 1, i, 1.0)
 			_:
