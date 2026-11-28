@@ -326,6 +326,9 @@ func _homes_levels() -> Array:
 		for v in GS.data["villagers"]:
 			if Vector2(v["hx"], v["hy"]) == hm:
 				lv = int(v.get("hlvl", 0))
+				# Vecinos pobres (sin mejorar casa y con poco oro): choza de barro.
+				if lv == 0 and int(v.get("gold", 20)) < 15:
+					lv = -1
 		out.append(lv)
 	return out
 
@@ -341,6 +344,8 @@ func _rebuild_homes(levels: Array) -> void:
 		match int(levels[i]):
 			0:
 				preload("res://scripts/cottage.gd").build(homes_node, h, rot, 0.74, false)
+			-1:
+				preload("res://scripts/mudhut.gd").build(homes_node, h, rot, 0.95, false)
 			1:
 				M.medieval_house(homes_node, h, rot, 1, i, 1.0)
 			_:

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Choza de tablas y barro con tejado de paja sujeto con varas y piedras, chimenea de barro,
 ## corral de varas trenzadas, tocón con hacha, leña partida, carretilla y fogón con caldero.
-## La puerta mira hacia +z.
+## La puerta mira hacia +z. extras = false: solo la choza, la leña y el tocón (para las parcelas de la calle).
 
 const M := preload("res://scripts/models.gd")
 
@@ -65,7 +65,7 @@ static func _rock(n: Node3D, r: float, pos: Vector3, mat: Material) -> void:
 	n.add_child(m)
 
 
-static func build(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
+static func build(parent: Node, pos: Vector3, rot: float, s := 1.0, extras := true) -> Node3D:
 	_mats()
 	var n := Node3D.new()
 	n.position = pos
@@ -172,6 +172,8 @@ static func build(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
 	smoke.position = Vector3(W / 2 - 0.4, ridge + 0.8, -0.6)
 	n.add_child(smoke)
 
+	if not extras:
+		return n
 	# --- Corral de varas a la izquierda ---
 	var c0 := Vector3(-W / 2 - 5.0, 0, -1.2)
 	var c1 := Vector3(-W / 2 - 0.8, 0, 3.4)
