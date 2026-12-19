@@ -62,7 +62,7 @@ static func build(parent: Node, flat: Rect2, roads: Array, mud: Array, lake: Arr
 			h.set_pixel(px, pz, Color(y, 0, 0, 1))
 			ctl.set_pixel(px, pz, Color(Terrain3DUtil.as_float(bits), 0, 0, 1))
 			var g := det.get_noise_2d(w.x * 3.0, w.y * 3.0) * 0.5 + 0.5
-			col.set_pixel(px, pz, Color(1, 1, 1, 0.5).lerp(Color(0.82, 0.86, 0.72, 0.5), g))
+			col.set_pixel(px, pz, Color(0.55, 0.65, 0.38, 0.5).lerp(Color(0.44, 0.52, 0.27, 0.5), g))
 
 	# Barro: solo se recorre el rectángulo de cada tramo.
 	var paint := func(px: int, pz: int, d: float, across: float, ruts: bool) -> void:
@@ -76,15 +76,15 @@ static func build(parent: Node, flat: Rect2, roads: Array, mud: Array, lake: Arr
 		ctl.set_pixel(px, pz, Color(Terrain3DUtil.as_float(bits), 0, 0, 1))
 		if d >= 0.0:
 			return
-		var cc := Color(0.95, 0.92, 0.88, 0.45)
+		var cc := Color(0.74, 0.68, 0.6, 0.45)
 		var yy := h.get_pixel(px, pz).r
 		if ruts:
 			for r in [0.9, -0.9]:
 				var rk := clampf(1.0 - absf(across - r) / 0.45, 0.0, 1.0)
 				yy -= 0.1 * rk
-				cc = cc.lerp(Color(0.62, 0.55, 0.48, 0.12), rk * 0.8)
+				cc = cc.lerp(Color(0.48, 0.42, 0.36, 0.12), rk * 0.8)
 		if pud.get_noise_2d(px, pz) > 0.55 and d < -0.6:
-			cc = Color(0.5, 0.46, 0.43, 0.0)
+			cc = Color(0.38, 0.35, 0.33, 0.0)
 		h.set_pixel(px, pz, Color(yy, 0, 0, 1))
 		col.set_pixel(px, pz, cc)
 	for rd in roads:
