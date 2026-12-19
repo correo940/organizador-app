@@ -194,6 +194,7 @@ static func build(parent: Node, pos: Vector3, rot: float, s := 1.0, extras := tr
 	_b(n, Vector3(0.9, ridge - top + 1.8, 0.9), Vector3(2.5, top + (ridge - top + 1.8) / 2 - 0.2, -0.6), M._stonewall)
 	_b(n, Vector3(1.1, 0.2, 1.1), Vector3(2.5, ridge + 1.55, -0.6), M._stonewall)
 	_b(n, Vector3(0.5, 0.3, 0.5), Vector3(2.5, ridge + 1.8, -0.6), M._stonewall)
+	M.chimney_smoke(n, Vector3(2.5, ridge + 2.05, -0.6))
 
 	# --- Rellano y escalera exterior al piso ---
 	var lz := uz + 0.55

@@ -351,6 +351,12 @@ func _rebuild_homes(levels: Array) -> void:
 			_:
 				M.medieval_house(homes_node, h, rot, 2, i, 1.0)
 	for i in GS.HOMES.size():
+		var hh := Node3D.new()
+		hh.position = Vector3(GS.HOMES[i].x, 0, GS.HOMES[i].y) * 0.05
+		hh.rotation.y = BLD.face_street(hh.position)
+		homes_node.add_child(hh)
+		M.yard_clutter(hh, 3.0, i)
+	for i in GS.HOMES.size():
 		if int(levels[i]) > 0 or i % 2 == 0:
 			_window_lights(homes_node, Vector3(GS.HOMES[i].x, 0, GS.HOMES[i].y) * 0.05, 0.8)
 	if season == 3:

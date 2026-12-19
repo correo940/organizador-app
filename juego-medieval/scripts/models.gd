@@ -198,8 +198,10 @@ static func make_env(parent: Node, center: Vector3, size: float) -> Dictionary:
 		e.fog_density = 0.0015
 		e.ssr_enabled = true
 		e.ssr_max_steps = 48
-		e.adjustment_saturation = 1.15
-		e.adjustment_contrast = 1.08
+		# Tonos de maqueta: terrosos, algo apagados y con contraste suave.
+		e.adjustment_saturation = 0.95
+		e.adjustment_contrast = 1.12
+		e.adjustment_brightness = 0.98
 		e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 		e.tonemap_exposure = 1.15
 	var sun := DirectionalLight3D.new()
@@ -629,6 +631,41 @@ static func _timber_side(n: Node3D, w: float, dp: float, y0: float, h: float, oz
 		m.rotation.x = atan2(h * 0.4, dp / 3.0) * sd
 
 
+## Humo que sale de una chimenea (columna lenta que se abre y se deshace).
+static var _smoke_mesh: SphereMesh
+static func chimney_smoke(n: Node3D, pos: Vector3) -> CPUParticles3D:
+	if _smoke_mesh == null:
+		_smoke_mesh = SphereMesh.new()
+		_smoke_mesh.radius = 0.35
+		_smoke_mesh.height = 0.7
+		_smoke_mesh.radial_segments = 6
+		_smoke_mesh.rings = 3
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.72, 0.7, 0.68, 0.22)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_smoke_mesh.material = m
+	var s := CPUParticles3D.new()
+	s.amount = 12
+	s.lifetime = 4.5
+	s.preprocess = 4.0
+	s.direction = Vector3(0.3, 1, 0)
+	s.spread = 12.0
+	s.initial_velocity_min = 0.5
+	s.initial_velocity_max = 0.9
+	s.gravity = Vector3(0.18, 0.05, 0)
+	s.scale_amount_min = 0.5
+	s.scale_amount_max = 1.0
+	s.mesh = _smoke_mesh
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.5))
+	curve.add_point(Vector2(1, 1.8))
+	s.scale_amount_curve = curve
+	s.position = pos
+	n.add_child(s)
+	return s
+
+
 ## Casa castellana (planta de piedra y piso de entramado) con los materiales del juego; puerta hacia +z.
 static func castellana(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node3D:
 	_mats()
@@ -640,6 +677,7 @@ static func castellana(parent: Node, pos: Vector3, rot: float, s := 1.0) -> Node
 	var mats := {"stone": _stonewall, "plaster": _plaster, "wood": _beam, "roof": _shingle, "window": flat(Color(0.08, 0.06, 0.05)), "metal": flat(Color(0.2, 0.2, 0.22))}
 	for mi in h.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = mats.get(String(mi.name), null)
+	chimney_smoke(h, Vector3(-1.65, 7.9, -1.55))
 	return h
 
 
@@ -984,7 +1022,45 @@ static func workshop(parent: Node, id: String, pos: Vector3, rot: float, s := 1.
 	# Cartel colgante pintado del oficio, junto a la puerta.
 	if SIGNS.has(id):
 		hang_sign(n, "res://assets/ui/cartel_%s.png" % SIGNS[id][0], SIGNS[id][1])
+	yard_clutter(n, 3.5, id.length())
 	return n
+
+
+## Trastos de patio detrás de una casa o taller (en su espacio local, la puerta mira a +z):
+## barriles, cajas, sacos y leña apilada, y un barril junto a la puerta.
+static func yard_clutter(n: Node3D, depth: float, seed: int) -> void:
+	_mats()
+	var r := RandomNumberGenerator.new()
+	r.seed = seed * 31 + 7
+	var z := -depth - 0.9
+	var x := r.randf_range(-2.4, -1.2)
+	M_put_safe(n, "village/Barrel.glb", Vector3(x, 0, z), r.randf() * TAU, 0.85)
+	M_put_safe(n, "village/Barrel.glb", Vector3(x + 0.75, 0, z + r.randf_range(-0.3, 0.3)), r.randf() * TAU, 0.85)
+	M_put_safe(n, "village/Crate.glb", Vector3(x + 1.7, 0, z - 0.3), r.randf() * 0.6, 0.9)
+	if r.randf() < 0.6:
+		M_put_safe(n, "village/Crate.glb", Vector3(x + 1.7, 0.85, z - 0.3), r.randf() * 0.6, 0.7)
+	M_put_safe(n, "village/Bags.glb", Vector3(x + 2.8, 0, z + 0.2), r.randf() * TAU, 0.9)
+	# Leña apilada contra la pared trasera.
+	for row in 3:
+		for k in 6 - row:
+			var m := MeshInstance3D.new()
+			var c := CylinderMesh.new()
+			c.top_radius = 0.11
+			c.bottom_radius = 0.11
+			c.height = 0.9
+			c.radial_segments = 6
+			m.mesh = c
+			m.material_override = _plank
+			m.position = Vector3(1.2 + k * 0.23 + row * 0.11, 0.11 + row * 0.2, -depth - 0.35)
+			m.rotation.x = PI / 2
+			n.add_child(m)
+	if r.randf() < 0.5:
+		M_put_safe(n, "village/Barrel.glb", Vector3(r.randf_range(1.6, 2.2) * (1 if seed % 2 == 0 else -1), 0, depth * 0.7), 0.0, 0.75)
+
+
+static func M_put_safe(n: Node3D, path: String, pos: Vector3, rot: float, s: float) -> void:
+	if ResourceLoader.exists("res://assets/" + path):
+		put(n, path, pos, rot, s)
 
 
 const SIGNS := {

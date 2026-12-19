@@ -84,4 +84,5 @@ static func house(parent: Node, pos: Vector3, rot: float, w: int, d: int, floors
 		put(n, gname, Vector3(0, top, D / 2 - 0.1))
 		put(n, gname, Vector3(0, top, -D / 2 + 0.1), PI)
 	put(n, "Prop_Chimney" if variant % 2 == 0 else "Prop_Chimney2", Vector3(W / 2 - 1.2, top + 0.4, -D / 4))
+	preload("res://scripts/models.gd").chimney_smoke(n, Vector3(W / 2 - 1.2, top + 3.6, -D / 4))
 	return n

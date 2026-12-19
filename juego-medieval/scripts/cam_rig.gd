@@ -70,11 +70,27 @@ func _process(delta: float) -> void:
 			focus = focus.lerp(target.global_position, minf(1.0, delta * 5.0))
 		focus.x = clampf(focus.x, limits.position.x, limits.end.x)
 		focus.z = clampf(focus.z, limits.position.y, limits.end.y)
-		pitch = lerpf(-0.75, -1.05, clampf((dist - 12.0) / 70.0, 0.0, 1.0))
+		# Vista de maqueta: diagonal, lente larga y desenfoque arriba y abajo (efecto miniatura).
+		pitch = lerpf(-0.72, -0.98, clampf((dist - 12.0) / 70.0, 0.0, 1.0))
 		global_position = focus
 		rotation = Vector3(pitch, yaw, 0)
-		cam.position = Vector3(0, 0, dist)
+		var d := dist * 1.6
+		cam.position = Vector3(0, 0, d)
+		cam.fov = 38
+		if cam.attributes == null and RenderingServer.get_rendering_device() != null:
+			cam.attributes = CameraAttributesPractical.new()
+		if cam.attributes:
+			var ca: CameraAttributesPractical = cam.attributes
+			ca.dof_blur_far_enabled = true
+			ca.dof_blur_far_distance = d + 18.0
+			ca.dof_blur_far_transition = d * 0.6
+			ca.dof_blur_near_enabled = true
+			ca.dof_blur_near_distance = maxf(1.0, d - 14.0)
+			ca.dof_blur_near_transition = 8.0
+			ca.dof_blur_amount = 0.1
 		return
+	cam.fov = 60
+	cam.attributes = null
 	if target:
 		global_position = global_position.lerp(target.global_position + Vector3(0, 1.6, 0), minf(1.0, delta * 10.0))
 	rotation = Vector3(pitch, yaw, 0)

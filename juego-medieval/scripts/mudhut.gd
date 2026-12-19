@@ -144,33 +144,7 @@ static func build(parent: Node, pos: Vector3, rot: float, s := 1.0, extras := tr
 	# --- Chimenea de barro en el lado derecho, con humo ---
 	_b(n, Vector3(0.8, ridge + 0.6, 0.8), Vector3(W / 2 - 0.4, (ridge + 0.6) / 2, -0.6), _mud)
 	_b(n, Vector3(0.95, 0.15, 0.95), Vector3(W / 2 - 0.4, ridge + 0.65, -0.6), _mud)
-	var smoke := CPUParticles3D.new()
-	smoke.amount = 14
-	smoke.lifetime = 4.0
-	smoke.direction = Vector3(0.3, 1, 0)
-	smoke.spread = 12.0
-	smoke.initial_velocity_min = 0.5
-	smoke.initial_velocity_max = 0.9
-	smoke.gravity = Vector3(0.15, 0.05, 0)
-	smoke.scale_amount_min = 0.5
-	smoke.scale_amount_max = 1.0
-	var sm := SphereMesh.new()
-	sm.radius = 0.35
-	sm.height = 0.7
-	sm.radial_segments = 6
-	sm.rings = 3
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Color(0.75, 0.75, 0.75, 0.25)
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.material = smat
-	smoke.mesh = sm
-	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.5))
-	curve.add_point(Vector2(1, 1.6))
-	smoke.scale_amount_curve = curve
-	smoke.position = Vector3(W / 2 - 0.4, ridge + 0.8, -0.6)
-	n.add_child(smoke)
+	M.chimney_smoke(n, Vector3(W / 2 - 0.4, ridge + 0.8, -0.6))
 
 	if not extras:
 		return n
