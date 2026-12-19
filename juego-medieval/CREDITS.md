@@ -10,3 +10,6 @@ Las texturas de `assets/tex/` son variantes de color de las texturas originales 
 
 Efectos de sonido (`assets/audio/*.ogg` salvo la música): **Kenney** (https://kenney.nl) — RPG Audio e Impact Sounds, licencia **CC0 1.0**.
 Música (`musica_aldea`, `musica_mapa`, `musica_batalla`): compuesta y sintetizada para este juego (laúd, flauta, bordón y tambores), original.
+
+- **Terrain3D 1.1.0** (TokisanGames, licencia MIT) — addons/terrain_3d.
+- Motor: **Godot 4.5.1** con **Jolt Physics** integrado.

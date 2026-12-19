@@ -15,6 +15,7 @@ RequestExecutionLevel user
 Section "Juego"
   SetOutPath "$INSTDIR"
   File "build\SangreYLinaje.exe"
+  File "build\libterrain.windows.release.x86_64.dll"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateDirectory "$SMPROGRAMS\Sangre y Linaje"
   CreateShortcut "$SMPROGRAMS\Sangre y Linaje\Sangre y Linaje.lnk" "$INSTDIR\SangreYLinaje.exe"
@@ -26,6 +27,7 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\SangreYLinaje.exe"
+  Delete "$INSTDIR\libterrain.windows.release.x86_64.dll"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
   Delete "$DESKTOP\Sangre y Linaje.lnk"
