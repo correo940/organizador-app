@@ -13,6 +13,7 @@ const TRADE := preload("res://scripts/trade_ui.gd")
 const TOWN := preload("res://scripts/town.gd")
 const WILD := preload("res://scripts/wildlife.gd")
 const HUD := preload("res://scripts/hud.gd")
+const TER := preload("res://scripts/terreno.gd")
 
 const PLAZA := Vector3(60, 0, 40)
 const PLOT := Vector3(13, 0, 40)
@@ -118,6 +119,7 @@ func _ready() -> void:
 	for i in 22:
 		rocks.append({"p": Vector3(r.randf_range(8, 32), 0, r.randf_range(55, 70)), "i": r.randi_range(1, 7), "s": r.randf_range(1.3, 2.4), "r": r.randf() * TAU})
 	trees = trees.filter(func(t): return (_on_island(t["p"]) or not _in_lake(t["p"], 4.0)) and t["p"].distance_to(DOCK) > 6.0 and _free_ground(t["p"], 2.5) and t["p"].distance_to(WILD.CAMP) > 6.0 and BLD.SLOTS.all(func(sl): return t["p"].distance_to(sl) > 7.0) and t["p"].distance_to(BLD.MINE) > 6.0 and SIM.LANDS.all(func(l): return Vector2(t["p"].x, t["p"].z).distance_to(l) > 9.0) and TOWN.clear_rects(built_tier).all(func(r): return not r.has_point(Vector2(t["p"].x, t["p"].z))))
+	M.terrain_on = TER.available()
 	_build_static()
 	farm = FARM.new()
 	farm.v = self
@@ -130,6 +132,9 @@ func _ready() -> void:
 	town = TOWN.new()
 	town.v = self
 	add_child(town)
+	if M.terrain_on:
+		TER.build(self, WORLD.grow(5), M.roads, [[Vector2(PLAZA.x, PLAZA.z), 13.0]], [Vector2(LAKE_C.x, LAKE_C.z), LAKE_R])
+		env["ground"].visible = false
 	wild = WILD.new()
 	wild.v = self
 	add_child(wild)
@@ -497,6 +502,7 @@ func _build_nature(s: int) -> void:
 			M.put(nature_node, "nature/%s_%d.glb" % ["Bush_Snow" if s == 3 else "Bush", 1 + i % 2], p, randf() * TAU, randf_range(1.2, 2.0))
 	_season_decor(s)
 	M.set_season_ground(env["grad"], s)
+	TER.season(s)
 	season = s
 
 

@@ -35,6 +35,7 @@ static func open(parent: Node) -> void:
 	_check(box, "Modo rendimiento: menos soldados, menos árboles y sin efectos avanzados de luz (para ordenadores modestos)", s.get("low", false), func(v): s["low"] = v)
 	_check(box, "Mostrar consejos la primera vez que ves algo", s.get("tips", true), func(v): s["tips"] = v)
 	_check(box, "Sombras (desactívalas si el juego va lento; se aplica al cambiar de escena)", s["shadows"], func(v): s["shadows"] = v)
+	_check(box, "Terreno detallado (barro, roderas y colinas; desactívalo si la aldea no carga o va lenta)", s.get("terreno", true), func(v): s["terreno"] = v)
 	var b := Button.new()
 	b.text = "Cerrar"
 	b.custom_minimum_size.y = 36

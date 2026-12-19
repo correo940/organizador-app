@@ -153,6 +153,7 @@ static func _aabb(n: Node, xf: Transform3D, acc: Array) -> void:
 ## Crea cielo, sol y suelo. Devuelve referencias para animar el día y las estaciones.
 static func make_env(parent: Node, center: Vector3, size: float) -> Dictionary:
 	roads.clear()
+	terrain_on = false
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	var sky := Sky.new()
@@ -253,7 +254,7 @@ static func make_env(parent: Node, center: Vector3, size: float) -> Dictionary:
 	mat.normal_scale = 0.8
 	g.material_override = mat
 	parent.add_child(g)
-	return {"env": e, "sun": sun, "sky": sm, "grad": grad}
+	return {"env": e, "sun": sun, "sky": sm, "grad": grad, "ground": g}
 
 
 static func set_season_ground(grad: Gradient, season: int) -> void:
@@ -506,6 +507,7 @@ static func dirt(col: Color) -> StandardMaterial3D:
 	return _dirt[col]
 
 
+static var terrain_on := false  # la escena usa Terrain3D: los caminos se pintan en el suelo
 static var roads: Array = []  # tramos de camino de la escena: [a, b, radio] (la hierba no crece encima)
 ## Empedrado de la plaza: la piedra del muro, clara y en losas grandes.
 static var _paving: StandardMaterial3D
@@ -1125,6 +1127,7 @@ static func road(parent: Node, a: Vector3, b: Vector3, w: float, col: Color) -> 
 	pm.size = Vector2(w * 1.45, a.distance_to(b) + w)
 	m.mesh = pm
 	m.material_override = soft_road(col)
+	m.visible = not terrain_on
 	parent.add_child(m)
 	m.look_at_from_position((a + b) / 2 + Vector3(0, 0.03, 0), b + Vector3(0, 0.03, 0), Vector3.UP)
 	return m

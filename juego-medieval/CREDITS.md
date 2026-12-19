@@ -13,3 +13,4 @@ Música (`musica_aldea`, `musica_mapa`, `musica_batalla`): compuesta y sintetiza
 
 - **Terrain3D 1.1.0** (TokisanGames, licencia MIT) — addons/terrain_3d.
 - Motor: **Godot 4.5.1** con **Jolt Physics** integrado.
+- Texturas del terreno (`assets/tex/terreno/`): hierba Ground037 y roca Rock023 de **ambientCG** (https://ambientcg.com), licencia **CC0 1.0**; el barro deriva de la textura de tierra de Poly Haven (CC0).
