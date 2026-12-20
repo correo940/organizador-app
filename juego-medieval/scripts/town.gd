@@ -193,7 +193,7 @@ func _update_walkers() -> void:
 		var male := randf() < 0.5
 		var a := ACTOR.new()
 		add_child(a)
-		var parts: Array = ["ubc/Superhero_Male_FullBody", "out/Male_Peasant", ["hair/Hair_SimpleParted", "hair/Hair_Buzzed", "hair/Hair_Beard"].pick_random()] if male else ["ubc/Superhero_Female_FullBody", "out/Female_Ranger", ["hair/Hair_Long", "hair/Hair_Buns"].pick_random()]
+		var parts: Array = ["ubc/Superhero_Male_FullBody", "out/Male_Peasant", ["hair/Hair_SimpleParted", "hair/Hair_Buzzed", "hair/Hair_Beard"].pick_random()] if male else ["ubc/Superhero_Female_FullBody", ["out/Female_Ranger", "out/Female_Peasant"].pick_random(), ["hair/Hair_Long", "hair/Hair_Buns"].pick_random()]
 		a.build(parts, {"hair_color": M.SKIN_HAIR.pick_random()} if male else {"hide_hood": true, "faction": "bandido", "hair_color": M.SKIN_HAIR.pick_random()})
 		a.position = _street_point()
 		walkers.append({"a": a, "t": _street_point()})

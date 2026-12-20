@@ -1,7 +1,7 @@
 extends RefCounted
 ## Utilidades 3D compartidas: animaciones, entorno, carga de modelos.
 
-const LOOPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Sword_Idle", "Idle_Talking", "Sitting_Idle", "Crouch_Idle", "Walk_Formal", "Dance", "Driving"]
+const LOOPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Sword_Idle", "Idle_Talking", "Sitting_Idle", "Crouch_Idle", "Walk_Formal", "Dance", "Driving", "TreeChopping", "Walk_Carry", "Idle_FoldArms", "Idle_Lantern", "Idle_Shield"]
 const SKIN_HAIR := [Color(0.25, 0.16, 0.09), Color(0.12, 0.09, 0.07), Color(0.45, 0.3, 0.15), Color(0.6, 0.45, 0.25)]
 
 static var _lib: AnimationLibrary
@@ -14,6 +14,13 @@ static func anim_lib() -> AnimationLibrary:
 		var u: Node = load("res://assets/ual/UAL1_Standard.glb").instantiate()
 		_lib = u.find_child("AnimationPlayer", true, false).get_animation_library("")
 		u.free()
+		# Universal Animation Library 2 (Quaternius, CC0): trabajo del campo, tala y combos de espada.
+		var u2: Node = load("res://assets/ual/UAL2_Standard.glb").instantiate()
+		var lib2: AnimationLibrary = u2.find_child("AnimationPlayer", true, false).get_animation_library("")
+		for n in lib2.get_animation_list():
+			if not _lib.has_animation(n):
+				_lib.add_animation(n, lib2.get_animation(n))
+		u2.free()
 		for n in LOOPS:
 			if _lib.has_animation(n):
 				_lib.get_animation(n).loop_mode = Animation.LOOP_LINEAR

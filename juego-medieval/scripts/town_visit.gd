@@ -185,7 +185,7 @@ func _npc(pos: Vector3, rot: float, male: bool, anim: String, soldier := false):
 	elif male:
 		parts = ["ubc/Superhero_Male_FullBody", "out/Male_Peasant", ["hair/Hair_SimpleParted", "hair/Hair_Buzzed", "hair/Hair_Beard"].pick_random()]
 	else:
-		parts = ["ubc/Superhero_Female_FullBody", "out/Female_Ranger", ["hair/Hair_Long", "hair/Hair_Buns"].pick_random()]
+		parts = ["ubc/Superhero_Female_FullBody", ["out/Female_Ranger", "out/Female_Peasant"].pick_random(), ["hair/Hair_Long", "hair/Hair_Buns"].pick_random()]
 		opts.merge({"hide_hood": true, "faction": "bandido"})
 	a.build(parts, opts)
 	a.position = pos

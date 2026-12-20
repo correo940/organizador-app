@@ -138,7 +138,10 @@ func play(anim_name: String, blend := 0.2) -> void:
 ## Reproduce desde el principio aunque ya esté sonando (ataques, golpes).
 func play_once(anim_name: String, blend := 0.1) -> void:
 	current = anim_name
-	anim.play(_rider(anim_name), blend)
+	var real := _rider(anim_name)
+	if real == "Sword_Attack" and anim.has_animation("Sword_Regular_A"):
+		real = ["Sword_Attack", "Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C"].pick_random()
+	anim.play(real, blend)
 	anim.seek(0.0, true)
 
 

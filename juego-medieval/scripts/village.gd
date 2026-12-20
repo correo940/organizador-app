@@ -14,6 +14,9 @@ const TOWN := preload("res://scripts/town.gd")
 const WILD := preload("res://scripts/wildlife.gd")
 const HUD := preload("res://scripts/hud.gd")
 const TER := preload("res://scripts/terreno.gd")
+## Animaciones de trabajo por oficio (Universal Animation Library 2).
+const WORK_LOOP := {"cantero": "TreeChopping", "minero": "TreeChopping", "carbonero": "TreeChopping", "carpintero": "TreeChopping", "pastor": "Idle_FoldArms", "guardia": "Idle_FoldArms", "cazador": "Idle_FoldArms"}
+const WORK_ONCE := {"agricultor": ["Farm_Harvest", "Farm_PlantSeed", "Farm_Watering"], "apicultor": ["Farm_Watering", "Interact"], "pescador": ["Interact", "PickUp_Table"], "molinero": ["PickUp_Table", "Interact"], "panadero": ["PickUp_Table", "Interact"], "herrero": ["Interact", "PickUp_Table"], "tabernero": ["PickUp_Table", "Idle_Talking"]}
 
 const PLAZA := Vector3(60, 0, 40)
 const PLOT := Vector3(13, 0, 40)
@@ -689,7 +692,7 @@ func _reset_villagers() -> void:
 		if v["male"]:
 			parts = ["ubc/Superhero_Male_FullBody", "out/Male_Peasant", MALE_HAIR[i % 3]]
 		else:
-			parts = ["ubc/Superhero_Female_FullBody", "out/Female_Ranger", FEMALE_HAIR[i % 2]]
+			parts = ["ubc/Superhero_Female_FullBody", "out/Female_Ranger" if i % 2 == 0 else "out/Female_Peasant", FEMALE_HAIR[i % 2]]
 			opts["hide_hood"] = true
 			if i % 2 == 0:
 				opts["faction"] = "bandido"
@@ -1445,10 +1448,16 @@ func _move_npcs(delta: float) -> void:
 		elif rt != null:
 			a.play("Dance" if not GS.FEST.feast_today().is_empty() and t > 0.4 and t < 0.86 else "Idle_Talking")
 		elif not night and not job_off:
-			vwork[i] -= delta
-			if vwork[i] <= 0:
-				vwork[i] = randf_range(2.0, 3.5)
-				a.play_once("Interact")
+			var loop: String = WORK_LOOP.get(v["job"], "")
+			if loop != "" and a.anim.has_animation(loop):
+				a.play(loop)
+			else:
+				vwork[i] -= delta
+				if vwork[i] <= 0:
+					vwork[i] = randf_range(2.0, 3.5)
+					var once: Array = WORK_ONCE.get(v["job"], ["Interact"])
+					var nm: String = once.pick_random()
+					a.play_once(nm if a.anim.has_animation(nm) else "Interact")
 		else:
 			a.play("Idle")
 	for k in vkids:
