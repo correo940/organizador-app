@@ -117,3 +117,74 @@ static func season(s: int) -> void:
 	var tints := [Color(1, 1, 1), Color(0.95, 0.95, 0.85), Color(1.15, 0.95, 0.65), Color(2.2, 2.2, 2.3)]
 	current.assets.get_texture_asset(0).albedo_color = tints[s]
 	current.assets.get_texture_asset(1).albedo_color = Color(1, 1, 1) if s < 3 else Color(1.6, 1.6, 1.7)
+	_season_plants(s)
+
+
+## Vegetación con el instanciador de Terrain3D: arbustos y rocas por la aldea (donde 'keep'
+## lo permite) y bosque, arbustos y rocas por las colinas. Cada tipo cambia con la estación.
+const PLANTS := [
+	# [modelo, otoño, invierno, escala mín, escala máx]
+	["Bush_1", "Bush_1", "Bush_Snow_1", 1.2, 2.2],
+	["Bush_2", "Bush_2", "Bush_Snow_2", 1.2, 2.2],
+	["Rock_Moss_3", "Rock_Moss_3", "Rock_Snow_3", 0.9, 1.8],
+	["Rock_Moss_6", "Rock_Moss_6", "Rock_Snow_6", 0.9, 1.8],
+	["PineTree_2", "PineTree_Autumn_2", "PineTree_Snow_2", 2.4, 3.6],
+	["CommonTree_3", "CommonTree_Autumn_3", "CommonTree_Snow_3", 2.4, 3.4],
+	["BirchTree_4", "BirchTree_Autumn_4", "BirchTree_Snow_4", 2.4, 3.4],
+]
+
+
+static func scatter(flat: Rect2, keep: Callable) -> void:
+	if not is_instance_valid(current):
+		return
+	var t = current
+	for i in PLANTS.size():
+		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
+		ma.name = PLANTS[i][0]
+		ma.scene_file = load("res://assets/nature/%s.glb" % PLANTS[i][0])
+		t.assets.set_mesh_asset(i, ma)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var c := flat.get_center()
+	var lists := []
+	for i in PLANTS.size():
+		lists.append([] as Array[Transform3D])
+	var low: bool = SFX.settings.get("low", false)
+	# Dentro de la aldea: solo arbustos y rocas, donde no estorban.
+	for n in (500 if low else 1400):
+		var q := Vector2(rng.randf_range(flat.position.x, flat.end.x), rng.randf_range(flat.position.y, flat.end.y))
+		if not keep.call(q):
+			continue
+		var k := rng.randi_range(0, 3)
+		_add(lists[k], t, q, rng, PLANTS[k])
+	# Colinas: bosque claro con arbustos y rocas.
+	for n in (2500 if low else 7000):
+		var q := c + Vector2(rng.randf_range(-SIZE / 2.0, SIZE / 2.0), rng.randf_range(-SIZE / 2.0, SIZE / 2.0))
+		if flat.grow(6).has_point(q):
+			continue
+		var k := rng.randi_range(0, PLANTS.size() - 1)
+		_add(lists[k], t, q, rng, PLANTS[k])
+	for i in PLANTS.size():
+		if not lists[i].is_empty():
+			t.instancer.add_transforms(i, lists[i])
+	_season_plants(int(GS.data["season"]))
+
+
+static func _add(list: Array, t, q: Vector2, rng: RandomNumberGenerator, plant: Array) -> void:
+	var p := Vector3(q.x, 0, q.y)
+	p.y = t.data.get_height(p) - 0.05
+	if is_nan(p.y):
+		return
+	var s := rng.randf_range(plant[3], plant[4])
+	list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p))
+
+
+static func _season_plants(s: int) -> void:
+	for i in PLANTS.size():
+		var ma = current.assets.get_mesh_asset(i)
+		if ma == null:
+			continue
+		var nm: String = PLANTS[i][0] if s < 2 else (PLANTS[i][1] if s == 2 else PLANTS[i][2])
+		if ma.name != nm:
+			ma.name = nm
+			ma.scene_file = load("res://assets/nature/%s.glb" % nm)

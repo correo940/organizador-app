@@ -151,6 +151,8 @@ func _ready() -> void:
 			and BLD.SLOTS.all(func(sl): return p3.distance_to(sl) > 6.0) and SIM.LANDS.all(func(l): return q.distance_to(l) > 8.0) \
 			and TOWN.clear_rects(built_tier).all(func(rc): return not rc.has_point(q)) and obstacles.all(func(o): return q.distance_to(o[0]) > float(o[1]) + 1.0)
 	M.grass(self, Vector3(60, 0, 40), 75, 60000, keep)
+	if M.terrain_on:
+		TER.scatter(WORLD.grow(5), keep)
 	_build_hud()
 	_reset_villagers()
 	cam = CAM.new()

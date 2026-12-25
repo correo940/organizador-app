@@ -394,35 +394,76 @@ static func hq() -> bool:
 	return RenderingServer.get_rendering_device() != null and not SFX.settings.get("low", false)
 
 
-## Agua con olas y reflejos (estanques, río del mapa y de las batallas).
-static var _water: ShaderMaterial
-static func water_material() -> Material:
-	if _water == null:
-		var sh := Shader.new()
-		sh.code = """shader_type spatial;
+## Agua con corriente, espuma en las orillas y olas (técnica y texturas de Waterways, MIT).
+## mode 0: río a lo largo del eje X local; 1: río a lo largo de -Z local; 2: lago o estanque
+## (cilindro). half_w: media anchura del río o radio del cilindro, en unidades locales.
+static var _water := {}
+static var _water_shader: Shader
+static func water_material(mode := 2, half_w := 1.0, speed := 1.0) -> Material:
+	var key := "%d_%.2f_%.2f" % [mode, half_w, speed]
+	if _water.has(key):
+		return _water[key]
+	if _water_shader == null:
+		_water_shader = Shader.new()
+		_water_shader.code = """shader_type spatial;
 render_mode blend_mix, cull_back, specular_schlick_ggx;
-uniform vec4 deep : source_color = vec4(0.02, 0.09, 0.14, 1.0);
-uniform vec4 shallow : source_color = vec4(0.08, 0.25, 0.32, 1.0);
-float wave(vec2 p, float t) {
-	return sin(p.x * 0.9 + t * 1.3) * 0.5 + sin(p.y * 1.3 - t * 1.1) * 0.5 + sin((p.x + p.y) * 2.1 + t * 2.0) * 0.25;
+uniform vec4 deep : source_color = vec4(0.03, 0.11, 0.16, 1.0);
+uniform vec4 shallow : source_color = vec4(0.12, 0.3, 0.33, 1.0);
+uniform vec4 foam_col : source_color = vec4(0.86, 0.9, 0.9, 1.0);
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D foam : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform int mode = 2;
+uniform float half_w = 1.0;
+uniform float speed = 1.0;
+varying vec3 lp;
+varying vec3 wp;
+varying vec2 fdir;
+void vertex() {
+	lp = VERTEX;
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (mode == 0) { fdir = normalize((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xz); }
+	else if (mode == 1) { fdir = normalize((MODEL_MATRIX * vec4(0.0, 0.0, -1.0, 0.0)).xz); }
+	else { fdir = normalize(vec2(0.6, 0.35)); }
 }
 void fragment() {
-	vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float t = TIME;
-	float e = 0.08;
-	float h = wave(wp.xz, t);
-	vec3 n = normalize(vec3(wave(wp.xz + vec2(e, 0.0), t) - h, 1.6, wave(wp.xz + vec2(0.0, e), t) - h));
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	float edge;
+	if (mode == 0) { edge = 1.0 - abs(lp.z) / half_w; }
+	else if (mode == 1) { edge = 1.0 - abs(lp.x) / half_w; }
+	else { edge = 1.0 - length(lp.xz) / half_w; }
+	edge = clamp(edge, 0.0, 1.0);
+	float sp = (mode == 2 ? 0.12 : speed * (0.35 + 0.65 * smoothstep(0.0, 0.6, edge)));
+	// Dos fases de flujo que se cruzan para que la textura corra sin estirarse.
+	float t = TIME * 0.35;
+	float p0 = fract(t);
+	float p1 = fract(t + 0.5);
+	float w = abs(p0 - 0.5) * 2.0;
+	vec2 uv = wp.xz * 0.22;
+	vec3 n0 = texture(nrm, uv - fdir * p0 * sp * 1.6).rgb;
+	vec3 n1 = texture(nrm, uv - fdir * p1 * sp * 1.6 + vec2(0.37, 0.61)).rgb;
+	vec3 n2 = texture(nrm, wp.xz * 0.07 + vec2(TIME * 0.01, -TIME * 0.013)).rgb;
+	NORMAL_MAP = normalize(mix(mix(n0, n1, w), n2, 0.35));
+	NORMAL_MAP_DEPTH = 0.7;
+	float fn = texture(foam, wp.xz * 0.35 - fdir * TIME * 0.08 * sp).r;
+	float band = 1.0 - smoothstep(0.0, 0.22, edge);
+	float fm = smoothstep(0.45, 0.65, fn * band * 1.7);
+	float trail = (mode == 2 ? 0.0 : smoothstep(0.72, 0.9, texture(foam, uv * 0.6 - fdir * TIME * 0.12 * sp).r) * 0.35);
+	fm = clamp(fm + trail, 0.0, 1.0);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = mix(deep.rgb, shallow.rgb, 0.35 + 0.3 * h * 0.5);
-	ROUGHNESS = 0.06;
-	METALLIC = 0.0;
-	SPECULAR = 0.7;
-	ALPHA = 0.94 + fres * 0.06;
+	vec3 water = mix(shallow.rgb, deep.rgb, smoothstep(0.0, 0.7, edge));
+	ALBEDO = mix(water, foam_col.rgb, fm);
+	ROUGHNESS = mix(0.05, 0.7, fm);
+	SPECULAR = 0.6;
+	ALPHA = mix(0.9 + fres * 0.08, 1.0, fm);
 }"""
-		_water = ShaderMaterial.new()
-		_water.shader = sh
-	return _water
+	var m := ShaderMaterial.new()
+	m.shader = _water_shader
+	m.set_shader_parameter("nrm", load("res://assets/tex/agua/agua_normal.png"))
+	m.set_shader_parameter("foam", load("res://assets/tex/agua/espuma.png"))
+	m.set_shader_parameter("mode", mode)
+	m.set_shader_parameter("half_w", half_w)
+	m.set_shader_parameter("speed", speed)
+	_water[key] = m
+	return m
 
 
 ## Capa de nieve: se pinta de blanco lo que mira hacia arriba (tejados, copas, rocas).

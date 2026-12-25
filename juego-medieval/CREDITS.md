@@ -15,3 +15,4 @@ Música (`musica_aldea`, `musica_mapa`, `musica_batalla`): compuesta y sintetiza
 - Motor: **Godot 4.5.1** con **Jolt Physics** integrado.
 - Texturas del terreno (`assets/tex/terreno/`): hierba Ground037 y roca Rock023 de **ambientCG** (https://ambientcg.com), licencia **CC0 1.0**; el barro deriva de la textura de tierra de Poly Haven (CC0).
 - **Universal Animation Library 2** (`assets/ual/UAL2_Standard.glb`) y traje **Female_Peasant** (`assets/out/`, del pack Modular Character Outfits – Fantasy): **Quaternius** (https://quaternius.com), licencia **CC0 1.0**.
+- Texturas del agua (`assets/tex/agua/`) y técnica de corriente con espuma: **Waterways** de Kasper Arnklit Frandsen (https://github.com/Arnklit/Waterways), licencia **MIT**.
