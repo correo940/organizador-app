@@ -409,7 +409,7 @@ static func water_material(mode := 2, half_w := 1.0, speed := 1.0) -> Material:
 render_mode blend_mix, cull_back, specular_schlick_ggx;
 uniform vec4 deep : source_color = vec4(0.03, 0.11, 0.16, 1.0);
 uniform vec4 shallow : source_color = vec4(0.12, 0.3, 0.33, 1.0);
-uniform vec4 foam_col : source_color = vec4(0.86, 0.9, 0.9, 1.0);
+uniform vec4 foam_col : source_color = vec4(0.74, 0.79, 0.78, 1.0);
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D foam : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform int mode = 2;
@@ -444,15 +444,15 @@ void fragment() {
 	NORMAL_MAP = normalize(mix(mix(n0, n1, w), n2, 0.35));
 	NORMAL_MAP_DEPTH = 0.7;
 	float fn = texture(foam, wp.xz * 0.35 - fdir * TIME * 0.08 * sp).r;
-	float band = 1.0 - smoothstep(0.0, 0.22, edge);
-	float fm = smoothstep(0.45, 0.65, fn * band * 1.7);
-	float trail = (mode == 2 ? 0.0 : smoothstep(0.72, 0.9, texture(foam, uv * 0.6 - fdir * TIME * 0.12 * sp).r) * 0.35);
+	float band = 1.0 - smoothstep(0.0, (mode == 2 ? 0.05 : 0.16), edge);
+	float fm = smoothstep(0.5, 0.75, fn * band * 1.5) * 0.85;
+	float trail = (mode == 2 ? 0.0 : smoothstep(0.82, 0.95, texture(foam, uv * 0.6 - fdir * TIME * 0.12 * sp).r) * 0.18);
 	fm = clamp(fm + trail, 0.0, 1.0);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	vec3 water = mix(shallow.rgb, deep.rgb, smoothstep(0.0, 0.7, edge));
 	ALBEDO = mix(water, foam_col.rgb, fm);
 	ROUGHNESS = mix(0.05, 0.7, fm);
-	SPECULAR = 0.6;
+	SPECULAR = 0.4;
 	ALPHA = mix(0.9 + fres * 0.08, 1.0, fm);
 }"""
 	var m := ShaderMaterial.new()
