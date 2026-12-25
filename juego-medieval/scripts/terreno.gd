@@ -117,11 +117,10 @@ static func season(s: int) -> void:
 	var tints := [Color(1, 1, 1), Color(0.95, 0.95, 0.85), Color(1.15, 0.95, 0.65), Color(2.2, 2.2, 2.3)]
 	current.assets.get_texture_asset(0).albedo_color = tints[s]
 	current.assets.get_texture_asset(1).albedo_color = Color(1, 1, 1) if s < 3 else Color(1.6, 1.6, 1.7)
-	_season_plants(s)
 
 
 ## Vegetación con el instanciador de Terrain3D: arbustos y rocas por la aldea (donde 'keep'
-## lo permite) y bosque, arbustos y rocas por las colinas. Cada tipo cambia con la estación.
+## lo permite) y bosque, arbustos y rocas por las colinas, con el modelo de la estación.
 const PLANTS := [
 	# [modelo, otoño, invierno, escala mín, escala máx]
 	["Bush_1", "Bush_1", "Bush_Snow_1", 1.2, 2.2],
@@ -138,10 +137,13 @@ static func scatter(flat: Rect2, keep: Callable) -> void:
 	if not is_instance_valid(current):
 		return
 	var t = current
+	# El modelo se elige según la estación al entrar en la aldea.
+	var s := int(GS.data["season"])
 	for i in PLANTS.size():
 		var ma = ClassDB.instantiate("Terrain3DMeshAsset")
-		ma.name = PLANTS[i][0]
-		ma.scene_file = load("res://assets/nature/%s.glb" % PLANTS[i][0])
+		var nm: String = PLANTS[i][0] if s < 2 else (PLANTS[i][1] if s == 2 else PLANTS[i][2])
+		ma.name = nm
+		ma.scene_file = load("res://assets/nature/%s.glb" % nm)
 		t.assets.set_mesh_asset(i, ma)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
@@ -167,7 +169,6 @@ static func scatter(flat: Rect2, keep: Callable) -> void:
 	for i in PLANTS.size():
 		if not lists[i].is_empty():
 			t.instancer.add_transforms(i, lists[i])
-	_season_plants(int(GS.data["season"]))
 
 
 static func _add(list: Array, t, q: Vector2, rng: RandomNumberGenerator, plant: Array) -> void:
@@ -178,13 +179,3 @@ static func _add(list: Array, t, q: Vector2, rng: RandomNumberGenerator, plant: 
 	var s := rng.randf_range(plant[3], plant[4])
 	list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p))
 
-
-static func _season_plants(s: int) -> void:
-	for i in PLANTS.size():
-		var ma = current.assets.get_mesh_asset(i)
-		if ma == null:
-			continue
-		var nm: String = PLANTS[i][0] if s < 2 else (PLANTS[i][1] if s == 2 else PLANTS[i][2])
-		if ma.name != nm:
-			ma.name = nm
-			ma.scene_file = load("res://assets/nature/%s.glb" % nm)
