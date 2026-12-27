@@ -65,7 +65,7 @@ var result_pic: TextureRect
 
 
 func _stats(kind: String) -> Dictionary:
-	return KING if kind == "rey" else ARMY.UNITS[kind]
+	return KING if kind == "rey" else ARMY.unit(kind)
 
 
 ## Crea un soldado del tipo indicado. team 0 = tus tropas, 1 = enemigo.

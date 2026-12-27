@@ -124,7 +124,7 @@ func _ready() -> void:
 		_button(right, "Continuar", _on_continue)
 		_button(right, "Cargar partida…", _load_panel)
 	_button(right, "Logros", func(): GS.LEG.panel(self))
-	_button(right, "Opciones", func(): preload("res://scripts/options.gd").open(self))
+	_button(right, "Opciones", func(): preload("res://scripts/options.gd").open(self, false))
 	_button(right, "Salir", func(): get_tree().quit())
 	SFX.music("aldea")
 

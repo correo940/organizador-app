@@ -75,3 +75,5 @@ Juego de estrategia medieval para PC (Windows) en 3D, hecho con Godot 4.3. Model
 ## Compilar
 1. Abre la carpeta con Godot 4.3 y usa Proyecto → Exportar → "Windows Desktop" (genera `build/SangreYLinaje.exe`).
 2. Opcional: `makensis installer.nsi` crea `build/SangreYLinaje_Instalador.exe`.
+
+**Equilibrio:** en Opciones, dentro de una partida, hay deslizadores para la vida, el daño, el coste y la velocidad de cada tropa. `tools/equilibrio.sh` juega solas las mismas batallas y escribe en `tools/equilibrio.md` qué ha cambiado. Lo esencial del juego está en `ESENCIA.md`.

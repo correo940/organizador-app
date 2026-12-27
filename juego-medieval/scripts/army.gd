@@ -21,6 +21,30 @@ const ENGINES := {
 }
 
 
+## Valores que se pueden tocar en Opciones > Equilibrio: [clave, texto, mínimo, máximo, paso].
+const TUNABLE := [["hp", "Vida", 5.0, 250.0, 1.0], ["dmg", "Daño", 1.0, 50.0, 0.5], ["oro", "Coste en oro", 1.0, 120.0, 1.0], ["speed", "Velocidad", 1.0, 10.0, 0.1]]
+
+
+## Datos de una tropa con los ajustes de equilibrio de la partida aplicados.
+static func unit(k: String) -> Dictionary:
+	var u: Dictionary = UNITS[k].duplicate(true)
+	var t: Dictionary = GS.data.get("balance", {}).get(k, {})
+	for s in t:
+		if s == "oro":
+			u["cost"]["oro"] = int(t[s])
+		else:
+			u[s] = float(t[s])
+	return u
+
+
+static func tune(k: String, stat: String, v: float) -> void:
+	if not GS.data.has("balance"):
+		GS.data["balance"] = {}
+	if not GS.data["balance"].has(k):
+		GS.data["balance"][k] = {}
+	GS.data["balance"][k][stat] = v
+
+
 static func ensure() -> void:
 	var d = GS.data
 	if not d.has("army"):
@@ -70,7 +94,7 @@ static func recruit(k: String, n: int) -> String:
 		return "No hay sitio en el cuartel o no queda gente para reclutar."
 	if int(GS.data["tier"]) < int(UNITS[k].get("tier", 1)):
 		return "Las tropas a caballo solo se pueden reclutar en una ciudad."
-	var cost: Dictionary = UNITS[k]["cost"]
+	var cost: Dictionary = unit(k)["cost"]
 	if not GS.can_pay(cost, n):
 		return "Te faltan recursos: %s por soldado." % GS.cost_text(cost)
 	GS.pay(cost, n)

@@ -1,0 +1,74 @@
+{
+	"hombres:arquero": {
+		"killed": 4.0,
+		"lost": 24.0,
+		"n": 24.0,
+		"wins": 0.0
+	},
+	"hombres:arquero_jinete": {
+		"killed": 4.4,
+		"lost": 24.0,
+		"n": 24.0,
+		"wins": 0.0
+	},
+	"hombres:infante": {
+		"killed": 24.0,
+		"lost": 2.4,
+		"n": 24.0,
+		"wins": 5.0
+	},
+	"hombres:jinete": {
+		"killed": 24.0,
+		"lost": 0.6,
+		"n": 24.0,
+		"wins": 5.0
+	},
+	"hombres:lancero": {
+		"killed": 8.0,
+		"lost": 24.0,
+		"n": 24.0,
+		"wins": 0.0
+	},
+	"hombres:milicia": {
+		"killed": 0.8,
+		"lost": 24.0,
+		"n": 24.0,
+		"wins": 0.0
+	},
+	"oro:arquero": {
+		"killed": 3.8,
+		"lost": 24.0,
+		"n": 24.0,
+		"wins": 0.0
+	},
+	"oro:arquero_jinete": {
+		"killed": 0.0,
+		"lost": 6.0,
+		"n": 6.0,
+		"wins": 0.0
+	},
+	"oro:infante": {
+		"killed": 6.6,
+		"lost": 12.0,
+		"n": 12.0,
+		"wins": 0.0
+	},
+	"oro:jinete": {
+		"killed": 0.2,
+		"lost": 5.0,
+		"n": 5.0,
+		"wins": 0.0
+	},
+	"oro:lancero": {
+		"killed": 22.2,
+		"lost": 23.6,
+		"n": 30.0,
+		"wins": 4.0
+	},
+	"oro:milicia": {
+		"killed": 4.6,
+		"lost": 80.0,
+		"n": 80.0,
+		"wins": 0.0
+	}
+}

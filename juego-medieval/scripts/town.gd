@@ -264,7 +264,7 @@ func barracks_panel() -> void:
 		l.add_theme_color_override("font_color", Color(0.9, 0.75, 0.4))
 		grid.add_child(l)
 	for k in ARMY.UNITS:
-		var u = ARMY.UNITS[k]
+		var u = ARMY.unit(k)
 		for t in [u["name"], str(int(d["army"][k])), "%s · paga %.2f/día" % [GS.cost_text(u["cost"]), float(u["pay"])]]:
 			var l := Label.new()
 			l.text = t
