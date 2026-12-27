@@ -12,7 +12,12 @@ const FOE := {"milicia": 4, "lancero": 6, "arquero": 6, "infante": 8}
 const SEEDS := [11, 22, 33, 44, 55]
 const GOLD := 240
 const MEN := 24
+const MIXED := 10
 const MAX_TIME := 240.0
+
+
+## Valores a probar sin tocar army.gd (argumento ajustes={"milicia":{"dmg":9}}).
+var tweaks := {}
 
 
 func _ready() -> void:
@@ -29,20 +34,23 @@ func _ready() -> void:
 			_report(res)
 			get_tree().quit()
 			return
+		if a.begins_with("ajustes="):
+			tweaks = JSON.parse_string(a.trim_prefix("ajustes="))
 		if a.begins_with("parte="):
 			var p := a.trim_prefix("parte=").split("/")
 			part = int(p[0])
 			parts = int(p[1])
 	var i := -1
-	for mode in ["oro", "hombres"]:
+	for mode in ["oro", "hombres", "mixto"]:
 		for k in ARMY.UNITS:
 			i += 1
 			if i % parts != part:
 				continue
-			var n: int = MEN if mode == "hombres" else GOLD / int(ARMY.UNITS[k]["cost"]["oro"])
+			var cost: int = tweaks.get(k, {}).get("oro", ARMY.UNITS[k]["cost"]["oro"])
+			var n: int = {"oro": GOLD / cost, "hombres": MEN, "mixto": MIXED}[mode]
 			var row := {"n": n, "wins": 0, "lost": 0.0, "killed": 0.0}
 			for s in SEEDS:
-				var r: Array = await _fight(k, n, s)
+				var r: Array = await _fight(k, n, s, MIXED if mode == "mixto" else 0)
 				row["wins"] += int(r[0])
 				row["lost"] += float(r[1]) / SEEDS.size()
 				row["killed"] += float(r[2]) / SEEDS.size()
@@ -53,7 +61,7 @@ func _ready() -> void:
 
 
 ## Devuelve [victoria, bajas propias, bajas enemigas]. Quien huye cuenta como baja.
-func _fight(kind: String, n: int, s: int) -> Array:
+func _fight(kind: String, n: int, s: int, infantry: int) -> Array:
 	seed(s)
 	GS.new_game("Sim", "Ulador", true)
 	GS.popups.clear()
@@ -61,6 +69,8 @@ func _fight(kind: String, n: int, s: int) -> Array:
 	for k in ARMY.UNITS:
 		GS.data["army"][k] = 0
 	GS.data["army"][kind] = n
+	GS.data["army"]["infante"] += infantry
+	GS.data["balance"] = tweaks.duplicate(true)
 	GS.data["battle"] = {"kind": "campo", "enemy": "simulación", "troops": 2, "army": -1, "wall": 0}
 	var b = BATTLE.new()
 	b.foe_army = FOE
@@ -74,7 +84,7 @@ func _fight(kind: String, n: int, s: int) -> Array:
 	var foes: int = b._count(1) + b.enemy_reserve.size()
 	b.queue_free()
 	await get_tree().process_frame
-	return [foes == 0, n - mine, b_total() - foes]
+	return [foes == 0, n + infantry - mine, b_total() - foes]
 
 
 func b_total() -> int:
@@ -86,10 +96,11 @@ func b_total() -> int:
 
 func _report(res: Dictionary) -> void:
 	var old = JSON.parse_string(FileAccess.get_file_as_string(BASE)) if FileAccess.file_exists(BASE) else {}
-	var out := "# Equilibrio de las tropas\n\nCada tropa lucha sola contra el mismo ejército enemigo de %d soldados (4 milicia, 6 lanceros, 6 arqueros, 8 hombres de armas), %d veces en terrenos y climas distintos. Sin jugador. Lo genera `tools/sim.gd`.\n" % [b_total(), SEEDS.size()]
+	var out := "# Equilibrio de las tropas\n\nCada tropa lucha contra el mismo ejército enemigo de %d soldados (4 milicia, 6 lanceros, 6 arqueros, 8 hombres de armas), %d veces en terrenos y climas distintos. Sin jugador. Lo genera `tools/sim.gd`.\n" % [b_total(), SEEDS.size()]
 	var changes := 0
-	for mode in ["oro", "hombres"]:
-		out += "\n## %s\n\n| Tropa | Soldados | Victorias | Bajas propias | Bajas enemigas | Cambio desde la referencia |\n|---|---|---|---|---|---|\n" % ("Gastando %d de oro (sin contar hierro, madera ni piel)" % GOLD if mode == "oro" else "Con %d soldados" % MEN)
+	for mode in ["oro", "hombres", "mixto"]:
+		var title: String = {"oro": "Gastando %d de oro (sin contar hierro, madera ni piel)" % GOLD, "hombres": "Con %d soldados" % MEN, "mixto": "%d soldados junto a %d hombres de armas" % [MIXED, MIXED]}[mode]
+		out += "\n## %s\n\n| Tropa | Soldados | Victorias | Bajas propias | Bajas enemigas | Cambio desde la referencia |\n|---|---|---|---|---|---|\n" % title
 		for k in ARMY.UNITS:
 			var key: String = mode + ":" + k
 			var r: Dictionary = res[key]

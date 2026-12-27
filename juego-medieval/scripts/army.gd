@@ -2,12 +2,12 @@ extends RefCounted
 ## Ejército del señor: tipos de tropa, reclutamiento en el cuartel, paga diaria y bajas.
 
 const UNITS := {
-	"milicia": {"name": "Milicia", "cost": {"oro": 3}, "pay": 0.0, "hp": 32.0, "dmg": 7.0, "speed": 3.4, "reach": 1.7},
-	"lancero": {"name": "Lanceros", "cost": {"oro": 8, "hierro": 2}, "pay": 0.2, "hp": 45.0, "dmg": 10.0, "speed": 3.5, "reach": 2.4},
-	"arquero": {"name": "Arqueros", "cost": {"oro": 10, "madera": 2}, "pay": 0.25, "hp": 35.0, "dmg": 9.0, "speed": 3.6, "reach": 18.0, "ranged": true},
+	"milicia": {"name": "Milicia", "cost": {"oro": 3}, "pay": 0.0, "hp": 42.0, "dmg": 10.0, "speed": 3.4, "reach": 1.7},
+	"lancero": {"name": "Lanceros", "cost": {"oro": 8, "hierro": 2}, "pay": 0.2, "hp": 52.0, "dmg": 10.0, "speed": 3.5, "reach": 2.4},
+	"arquero": {"name": "Arqueros", "cost": {"oro": 10, "madera": 2}, "pay": 0.25, "hp": 38.0, "dmg": 13.0, "speed": 3.6, "reach": 18.0, "ranged": true},
 	"infante": {"name": "Hombres de armas", "cost": {"oro": 20, "hierro": 3, "piel": 1}, "pay": 0.4, "hp": 75.0, "dmg": 13.0, "speed": 3.3, "reach": 1.8},
 	"jinete": {"name": "Caballería", "cost": {"oro": 45, "hierro": 3, "piel": 2}, "pay": 0.7, "hp": 95.0, "dmg": 16.0, "speed": 6.5, "reach": 2.4, "tier": 2},
-	"arquero_jinete": {"name": "Arqueros a caballo", "cost": {"oro": 40, "madera": 2, "piel": 2}, "pay": 0.6, "hp": 60.0, "dmg": 9.0, "speed": 6.8, "reach": 16.0, "ranged": true, "tier": 2},
+	"arquero_jinete": {"name": "Arqueros a caballo", "cost": {"oro": 28, "madera": 2, "piel": 2}, "pay": 0.6, "hp": 65.0, "dmg": 13.0, "speed": 6.8, "reach": 16.0, "ranged": true, "tier": 2},
 }
 const ORDER := ["jinete", "infante", "lancero", "milicia", "arquero", "arquero_jinete"]
 const MOUNTED := ["jinete", "arquero_jinete"]
