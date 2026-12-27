@@ -54,6 +54,9 @@ func build(parts: Array, opts := {}) -> void:
 func _retex(faction: String) -> void:
 	var tex: Texture2D = load("res://assets/tex/Ranger_%s.png" % faction)
 	for mi in skel.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.contains("Tabard"):
+			M.recolor_mesh(mi, {"azul": Color(0.14, 0.24, 0.55), "rojo": Color(0.55, 0.08, 0.07)}.get(faction, Color(0.4, 0.32, 0.2)))
+			continue
 		for i in mi.mesh.get_surface_count():
 			var m = mi.mesh.surface_get_material(i)
 			if m is StandardMaterial3D and m.albedo_texture and m.albedo_texture.resource_path.contains("Ranger"):

@@ -90,7 +90,10 @@ func _spawn(kind: String, team: int, pos: Vector3) -> Dictionary:
 			opts["hide_hood"] = true
 			opts["sword"] = true
 			opts["shield"] = true
-			opts["helmet"] = ["Helmet2", "Helmet3"].pick_random()
+			if male:
+				parts[1] = "out/Male_Knight"  # armadura propia hecha en Blender (yelmo incluido)
+			else:
+				opts["helmet"] = ["Helmet2", "Helmet3"].pick_random()
 	a.build(parts, opts)
 	match kind:
 		"milicia":
