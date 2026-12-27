@@ -168,6 +168,9 @@ static func make_env(parent: Node, center: Vector3, size: float) -> Dictionary:
 	sm.sky_top_color = Color(0.32, 0.45, 0.68)
 	sm.sky_horizon_color = Color(0.75, 0.72, 0.66)
 	sm.ground_horizon_color = Color(0.5, 0.5, 0.45)
+	# Nubes fotográficas de Poly Haven (CC0) sumadas al cielo; se apagan de noche.
+	sm.sky_cover = load("res://assets/tex/cielo/nubes_polyhaven.png")
+	sm.sky_cover_modulate = Color(1, 0.97, 0.92, 0.75)
 	sky.sky_material = sm
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
@@ -534,6 +537,7 @@ static func set_daytime(env: Dictionary, t: float) -> void:
 	sm.sky_top_color = Color(0.03, 0.05, 0.12).lerp(Color(0.48, 0.6, 0.76), day)
 	sm.sky_horizon_color = Color(0.08, 0.1, 0.18).lerp(Color(0.98, 0.8, 0.58), day)
 	sm.ground_horizon_color = sm.sky_horizon_color.darkened(0.2)
+	sm.sky_cover_modulate = Color(0.25, 0.28, 0.38, 0.4).lerp(Color(1, 0.95, 0.88, 0.75), day)
 	e.fog_light_color = Color(0.08, 0.1, 0.16).lerp(Color(0.92, 0.76, 0.56), day)
 	cloud_material().set_shader_parameter("light", lerpf(0.12, 1.0, day))
 
@@ -562,14 +566,15 @@ static var _paving: StandardMaterial3D
 static func paving() -> StandardMaterial3D:
 	if _paving == null:
 		_paving = StandardMaterial3D.new()
-		_paving.albedo_texture = load("res://assets/tex/muro_color.jpg")
-		_paving.albedo_color = Color(1.15, 1.1, 1.05)
+		# Adoquines fotográficos (Poly Haven, CC0).
+		_paving.albedo_texture = load("res://assets/tex/adoquin_color.jpg")
+		_paving.albedo_color = Color(0.66, 0.62, 0.57)
 		_paving.normal_enabled = true
-		_paving.normal_texture = load("res://assets/tex/muro_normal.png")
-		_paving.roughness_texture = load("res://assets/tex/muro_rough.jpg")
+		_paving.normal_texture = load("res://assets/tex/adoquin_normal.jpg")
+		_paving.roughness_texture = load("res://assets/tex/adoquin_rough.jpg")
 		_paving.uv1_triplanar = true
 		_paving.uv1_world_triplanar = true
-		_paving.uv1_scale = Vector3(0.22, 0.22, 0.22)
+		_paving.uv1_scale = Vector3(0.3, 0.3, 0.3)
 	return _paving
 
 
